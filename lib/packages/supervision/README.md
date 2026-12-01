@@ -28,8 +28,8 @@ tree's paths and assembles the generation; `base.nix` contributes `nix-daemon`
 with socket readiness. The generation's apply command reconciles accounts and
 selects the package environment before applying services. There is no account
 setup service in the supervision tree. Before removing accounts, reconciliation
-stops system services using those identities; HM's userdel hook stops their user
-trees. Unrelated services keep running, and homes are retained.
+stops the services running as those identities, user trees included. Unrelated
+services keep running, and homes are retained.
 
 Home Manager is a component constructor in `fs/nix/home-manager.nix`. For each
 declared user it adds `tree-<name>` and `apply-<name>`, rendered by upstream's
@@ -64,12 +64,11 @@ Users come from `fs/nix/system.nix` and nowhere else. The image build evaluates
 the repository copy into the factory generation; `refresh-system` as root
 evaluates the persistent copy in `/opt/app/nix`, so adding a user at runtime is
 the same declaration followed by a refresh. Accounts are reconciled before the
-new service set is applied through `s6-rc-update`. The `userdel` hook stops the
-user's tree and removes its runtime directory; the account database is not
-consulted to decide what runs. The account reconciler removes every account the
-configuration does not declare, using `userdel`. The hook runs before the
-service transition, so it can stop the user's tree through the existing live
-database. See `docs/SCAFFOLD.md` for the full scaffold and ownership contract.
+new service set is applied through `s6-rc-update`. The account reconciler
+removes every account the configuration does not declare, using `userdel`. It
+first stops the user's tree through the existing live database and then removes
+its runtime directory; the account database is not consulted to decide what
+runs. See `docs/SCAFFOLD.md` for the full scaffold and ownership contract.
 
 ## What is immutable
 

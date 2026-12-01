@@ -13,7 +13,6 @@
 final: prev:
 let
   factoryConfigDir = ../../../fs/hm-user;
-  nixSupervisePackages = pkgs.callPackages "${sources.nix-supervise}/pkgs" { };
   users = final.components.home-manager.users;
   hooks = pkgs.runCommand "home-manager-account-hooks" { } ''
     mkdir -p "$out"
@@ -25,12 +24,6 @@ let
     substitute ${./hooks/userdel-post} "$out/userdel-post" \
       --replace-fail '@runtimeShell@' '${pkgs.runtimeShell}' \
       --replace-fail '@rm@' '${pkgs.coreutils}/bin/rm'
-    substitute ${./hooks/userdel-pre} "$out/userdel-pre" \
-      --replace-fail '@runtimeShell@' '${pkgs.runtimeShell}' \
-      --replace-fail '@id@' '${pkgs.coreutils}/bin/id' \
-      --replace-fail '@rm@' '${pkgs.coreutils}/bin/rm' \
-      --replace-fail '@jq@' '${pkgs.jq}/bin/jq' \
-      --replace-fail '@s6rc@' '${nixSupervisePackages.s6Rc}/bin/s6-rc'
     chmod 0755 "$out/"*
     ${pkgs.shellcheck}/bin/shellcheck --enable=all --severity=style "$out/"*
   '';
@@ -53,7 +46,6 @@ let
     order = 50;
     files = {
       "/etc/shadow-maint/useradd-post.d/60-home-manager" = "${hooks}/useradd-post";
-      "/etc/shadow-maint/userdel-pre.d/50-home-manager-services" = "${hooks}/userdel-pre";
       "/etc/shadow-maint/userdel-post.d/50-home-manager" = "${hooks}/userdel-post";
     };
     storePaths = lib.attrValues factoryGenerations;

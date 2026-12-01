@@ -93,7 +93,7 @@ let
   nixExperimentalFeatures = baseNixExperimentalFeatures ++ localOverlayStoreNixExperimentalFeatures;
 
   entrypoint = imagePkgs.callPackage ./packages/entrypoint {
-    inherit reconcileAccounts baselineAccounts;
+    inherit (factorySystem.accounts) reconcileAccounts baselineAccounts;
     localOverlayStore = checkedLocalOverlayStore;
   };
 
@@ -109,9 +109,6 @@ let
   # services all come from it. Baseline system accounts are created earlier
   # by the entrypoint using the same account application program.
   factorySystemGeneration = factorySystem.generation;
-
-  baselineAccounts = import ./fs/scaffold/baseline-accounts.nix { inherit lib; };
-  reconcileAccounts = import ./fs/scaffold/reconcile-accounts.nix { inherit pkgs; };
 
   componentFilesystems = lib.mapAttrs (
     name: component:
