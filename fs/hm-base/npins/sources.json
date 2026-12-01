@@ -20,11 +20,11 @@
         "owner": "ToxicPine",
         "repo": "nix-supervise"
       },
-      "branch": "codex/system-composition",
+      "branch": "main",
       "submodules": false,
-      "revision": "a19541a78c6849f0bd1f239dbd9628519a5abc41",
-      "url": "https://github.com/ToxicPine/nix-supervise/archive/a19541a78c6849f0bd1f239dbd9628519a5abc41.tar.gz",
-      "hash": "sha256-1gK7XN3aOrN/lb3lPTljcU1dNjX+L4RZJfj7gKuqb7c="
+      "revision": "9e3b92365fd6ef7fc253c03f47c16174a3e695c0",
+      "url": "https://github.com/ToxicPine/nix-supervise/archive/9e3b92365fd6ef7fc253c03f47c16174a3e695c0.tar.gz",
+      "hash": "sha256-z7jPntbH5S/TnHBlyV5JBg6n1jNcv5ZQR0k6xdJttxQ="
     },
     "nixpkgs": {
       "type": "Channel",
