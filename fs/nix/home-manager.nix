@@ -4,22 +4,21 @@
   pkgs,
   lib,
   sources,
+  supervisionPackages,
   userRuntimeRoot,
   users ? { },
   rebuildOnBoot ? true,
   activateOnBoot ? true,
 }:
 let
-  nixSupervise = sources.nix-supervise;
-  nixSupervisePackages = pkgs.callPackages "${nixSupervise}/pkgs" { };
-  hostAdapterLibrary = import "${nixSupervise}/lib/host-adapter.nix" { inherit lib pkgs; };
+  hostAdapterLibrary = import "${sources.nix-supervise}/lib/host-adapter.nix" { inherit lib pkgs; };
   boolArg = value: if value then "true" else "false";
   activateUser = pkgs.writeShellApplication {
     name = "system-image-activate-user";
     runtimeInputs = [
       pkgs.coreutils
-      nixSupervisePackages.s6
-      nixSupervisePackages.treeRunner
+      supervisionPackages.s6
+      supervisionPackages.treeRunner
     ];
     text = builtins.readFile ./scripts/activate-user.sh;
   };
@@ -29,7 +28,7 @@ let
       userHome = "/home/${name}";
       rendered = hostAdapterLibrary.renderS6Services {
         treeName = name;
-        inherit (nixSupervisePackages) treeRunner;
+        inherit (supervisionPackages) treeRunner;
         tree = {
           owner = name;
           runtime = {

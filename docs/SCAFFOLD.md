@@ -31,9 +31,10 @@ infuse prev {
 }
 ```
 
-`final.callComponent` supplies `pkgs`, `sources`, `lib` and `userRuntimeRoot` to
-a constructor and gives its result `.override` support. All components use the
-final package set. An additional overlay can modify inputs or results:
+`final.callComponent` supplies `pkgs`, `sources`, `lib`, `supervisionPackages`
+and `userRuntimeRoot` to a constructor and gives its result `.override` support.
+All components use the final package set. An additional overlay can modify
+inputs or results:
 
 ```nix
 { infuse, ... }:

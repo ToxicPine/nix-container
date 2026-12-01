@@ -21,5 +21,5 @@ let
 in
 import ../lib/image.nix {
   inherit factorySystem;
-  inherit (factorySystem) pkgs sources;
+  inherit (factorySystem) pkgs;
 }
