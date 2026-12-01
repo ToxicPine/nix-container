@@ -4,13 +4,14 @@
 let
   sources = import ../fs/hm-base/npins;
   pkgs = import sources.nixpkgs { };
-  image = import ../nix { };
+  inherit (pkgs.stdenv.hostPlatform) system;
+  image = import ../nix { inherit system; };
 
   # The guest has no network and the container's store starts from the image,
   # so everything refresh-system will build inside the container is built
   # here with the same inputs and copied into the container's /nix volume.
   runtimePkgs = import sources.nixpkgs {
-    localSystem.system = "x86_64-linux";
+    localSystem.system = system;
     config.allowUnfree = true;
     overlays = [ (import ../fs/overlay.nix) ];
   };
