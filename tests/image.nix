@@ -3,7 +3,7 @@
 let
   sources = import ../fs/hm-base/npins;
   pkgs = import sources.nixpkgs { };
-  image = import ../nix { };
+  image = import ../nix { inherit (pkgs.stdenv.hostPlatform) system; };
 in
 pkgs.runCommand "system-image-contract-tests"
   {
