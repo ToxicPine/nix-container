@@ -9,6 +9,8 @@
   users ? { },
   rebuildOnBoot ? true,
   activateOnBoot ? true,
+  # Bounds one activation, so a stuck user cannot hold up the system apply.
+  activationTimeoutMs ? 600000,
 }:
 let
   hostAdapterLibrary = import "${sources.nix-supervise}/lib/host-adapter.nix" { inherit lib pkgs; };
@@ -51,7 +53,7 @@ let
           startTimeoutMs = 30000;
         };
         applyDependencies.nix-daemon = { };
-        applyTimeoutMs = 0;
+        applyTimeoutMs = user.activationTimeoutMs or activationTimeoutMs;
       };
     in
     rendered.services;
@@ -62,6 +64,7 @@ in
     builtins.removeAttrs user [
       "rebuildOnBoot"
       "activateOnBoot"
+      "activationTimeoutMs"
     ]
   ) users;
   services = lib.concatMapAttrs userServices users;

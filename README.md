@@ -92,10 +92,11 @@ infuse prev {
 Set Home Manager boot behavior on its component in `fs/nix/system.nix` or per
 user:
 
-| Option           | Meaning                                                                                                          |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `rebuildOnBoot`  | Rebuild and activate the user's persistent `~/.nixcfg` on every boot.                                            |
-| `activateOnBoot` | When `rebuildOnBoot` is off, activate a saved or prebuilt generation on boot. A user with neither is built once. |
+| Option                | Meaning                                                                                                          |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `rebuildOnBoot`       | Rebuild and activate the user's persistent `~/.nixcfg` on every boot.                                            |
+| `activateOnBoot`      | When `rebuildOnBoot` is off, activate a saved or prebuilt generation on boot. A user with neither is built once. |
+| `activationTimeoutMs` | Stop a boot-time rebuild or activation after this long, 10 minutes by default; `0` waits forever.                |
 
 Rebuilding includes activation, so `activateOnBoot` has no effect while
 `rebuildOnBoot` is enabled. The template turns rebuilding off and activation on.
