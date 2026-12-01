@@ -81,12 +81,10 @@ database. See `docs/SCAFFOLD.md` for the full scaffold and ownership contract.
 
 ## Upstream dependencies
 
-The image relies on three `nix-supervise` changes that live on its
-`codex/system-composition` branch, which extends `portable-system-tree` and
-which the pin under `fs/hm-base/npins` tracks until the changes land on `main`:
-the portable system-scope module and `lib.evalSystemServices`, readiness
-notification from the tree runner (`nix-supervise-tree-run -n`), and the s6-rc
-host adapter renderer. Nothing here reimplements them.
+The image relies on three `nix-supervise` features: the portable system-scope
+module and `lib.evalSystemServices`, readiness notification from the tree runner
+(`nix-supervise-tree-run -n`), and the s6-rc host adapter renderer. Nothing here
+reimplements them.
 
 ## Verification
 
@@ -99,6 +97,6 @@ nix-build tests -A boot --no-out-link
 The full container lifecycle, including boot from the factory generation and
 from a saved profile, runs under `nix-build tests -A vm`.
 
-The pinned nix-supervise branch also checks standalone generation assertions and
-verifies that changed child apply commands and triggers change the apply service
-definition without changing the child scan service.
+nix-supervise also checks standalone generation assertions and verifies that
+changed child apply commands and triggers change the apply service definition
+without changing the child scan service.
