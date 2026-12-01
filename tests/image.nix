@@ -57,7 +57,6 @@ pkgs.runCommand "system-image-contract-tests"
     test -x ${image.rootFilesystem}/etc/shadow-maint/useradd-post.d/50-provision-home
     test ! -e ${image.rootFilesystem}/etc/shadow-maint/useradd-post.d/60-home-manager
     test -x ${image.componentFilesystems.home-manager}/etc/shadow-maint/useradd-post.d/60-home-manager
-    test -x ${image.componentFilesystems.home-manager}/etc/shadow-maint/userdel-pre.d/50-home-manager-services
     test -x ${image.componentFilesystems.home-manager}/etc/shadow-maint/userdel-post.d/50-home-manager
     test -f ${image.rootFilesystem}/opt/defaults/skel/.nixcfg/home.nix
     # Factory configs use the normal template copy, not component layers or links.

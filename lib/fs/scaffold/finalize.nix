@@ -41,7 +41,12 @@ let
   };
   declaredServices = collect "services";
   accounts = import ./accounts.nix {
-    inherit pkgs schema sw;
+    inherit
+      pkgs
+      schema
+      supervisionPackages
+      sw
+      ;
     users = collect "users";
     explicitGroups = collect "groups";
   };
@@ -59,33 +64,7 @@ let
       }
     ];
   };
-  cfg = evaluated.config.supervision.system;
-  # Record execution identities alongside the supervisor's service metadata.
-  # Reconciliation uses the currently applied manifest to stop services before
-  # removing their users or groups, including services nested in namespaces.
-  serviceAccounts =
-    services:
-    lib.concatMapAttrs (
-      _: service:
-      lib.optionalAttrs (service.process.argv != [ ]) {
-        ${service.s6.runtimeName} = {
-          inherit (service.s6.execution) user group;
-        };
-      }
-      // serviceAccounts service.services
-    ) services;
-  executionAccounts = pkgs.writeText "system-service-accounts.json" (
-    builtins.toJSON (serviceAccounts cfg.services)
-  );
-  serviceBundle = pkgs.runCommand "system-service-bundle" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    mkdir -p "$out"
-    cp -a ${cfg.serviceBundle}/. "$out/"
-    chmod u+w "$out/manifest.json"
-    # Keep the selected package environment in the applied bundle's GC root.
-    jq --slurpfile accounts ${executionAccounts} --arg resources ${resources} \
-      '.systemResources = $resources | .services |= with_entries(.value.execution = $accounts[0][.key])' \
-      ${cfg.serviceBundle}/manifest.json > "$out/manifest.json"
-  '';
+  inherit (evaluated.config.supervision.system) serviceBundle;
   apply = pkgs.writeShellApplication {
     name = "system-image-apply";
     runtimeInputs = [
@@ -117,8 +96,9 @@ assert builtins.seq accounts true;
   inherit
     pkgs
     sources
-    components
     supervisionPackages
+    components
+    accounts
     generation
     resources
     packages

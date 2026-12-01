@@ -186,9 +186,7 @@ export PATH LD_LIBRARY_PATH
 
 # This executable is already in the restored store. It requires neither Nix
 # evaluation nor a daemon, and runs before any name-based supervision or build.
-@reconcileAccounts@ --bootstrap <<'BASELINE_ACCOUNTS'
-@baselineAccounts@
-BASELINE_ACCOUNTS
+@reconcileAccounts@ --bootstrap @baselineAccounts@
 
 nix-store --load-db </nix-base/var/nix/db-base
 

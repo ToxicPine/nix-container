@@ -19,7 +19,7 @@ writeTextFile {
       [
         (if localOverlayStore == null then "" else localOverlayStore)
         "${reconcileAccounts}/bin/system-reconcile-accounts"
-        (builtins.toJSON baselineAccounts)
+        "${baselineAccounts}"
       ]
       (builtins.readFile ./entrypoint.sh);
 }

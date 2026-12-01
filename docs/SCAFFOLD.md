@@ -110,8 +110,8 @@ System and Home Manager services default to **`s6.restartOnChange = false`**.
 Set it to `true` per service to restart on refresh when its rendered definition
 or selected environment changes. Otherwise, changes take effect when it next
 starts. Account and package changes leave unrelated services running. Before
-removing an account, reconciliation stops system services using it and the Home
-Manager userdel hook stops its user tree.
+removing an account, reconciliation stops the services running as it, its user
+tree included.
 
 Keep `/nix` and `/data` across container replacement to retain generations,
 configuration, accounts and homes. Image contents do not overwrite existing
@@ -156,8 +156,8 @@ controlled by `activateOnBoot` and `rebuildOnBoot`; see the
 
 Executable account hooks belong in `image.files` under `/etc/shadow-maint`.
 Changing hooks requires container replacement; runtime refresh uses the
-installed hooks. Reconciliation runs before service activation, so the userdel
-hook can stop the user's tree without re-entering an active s6 transition.
+installed hooks. Reconciliation runs before service activation, so it can stop
+an account's services without re-entering an active s6 transition.
 
 ### Failures
 

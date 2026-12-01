@@ -84,7 +84,6 @@ assert !(hm.services ? home-alice);
 assert enabled.config.supervision.system.services.tree-alice.s6.dependencies == { };
 pkgs.runCommand "home-manager-hook-tests" { } ''
   test -x ${addHook}
-  test -x ${hm.image.files."/etc/shadow-maint/userdel-pre.d/50-home-manager-services"}
   test -x ${hm.image.files."/etc/shadow-maint/userdel-post.d/50-home-manager"}
   touch "$out"
 ''

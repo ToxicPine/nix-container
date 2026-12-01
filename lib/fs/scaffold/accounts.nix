@@ -1,8 +1,10 @@
-# Prepare the account manifest and reconciliation command. Shadow performs
-# the actual mutations; this layer adds private groups and checks consistency.
+# Prepare the declared accounts and their reconciliation command. Shadow
+# performs the actual mutations; this layer adds private groups, checks
+# consistency and renders what the command applies.
 {
   pkgs,
   schema,
+  supervisionPackages,
   users,
   explicitGroups,
   sw,
@@ -29,26 +31,71 @@ let
         }
       )
   ) explicitGroups (lib.attrNames users);
-  resourcesManifest = pkgs.writeText "system-resources.json" (
-    builtins.toJSON {
-      inherit baseline;
-      inherit
-        users
-        groups
-        ;
-    }
-  );
+  withBaseline = declared: {
+    users = baseline.users // declared.users;
+    groups = baseline.groups // declared.groups;
+  };
+  # One record per line, colon-separated like the databases they describe;
+  # the schema keeps colons and newlines out of every field. Groups precede
+  # the users that need them, and memberships follow both.
+  render =
+    declared:
+    let
+      all = withBaseline declared;
+      record = fields: lib.concatMapStringsSep ":" toString fields;
+      user =
+        kind: name: u:
+        record [
+          kind
+          name
+          u.uid
+          u.gid
+          u.home
+          u.shell
+          u.description
+        ];
+      members =
+        name: group:
+        lib.unique (
+          group.members ++ lib.attrNames (lib.filterAttrs (_: u: lib.elem name u.extraGroups) all.users)
+        );
+    in
+    lib.concatLines (
+      lib.mapAttrsToList (
+        name: group:
+        record [
+          "group"
+          name
+          group.gid
+        ]
+      ) all.groups
+      ++ lib.mapAttrsToList (user "system") baseline.users
+      ++ lib.mapAttrsToList (user "user") declared.users
+      ++ lib.mapAttrsToList (
+        name: group:
+        record [
+          "members"
+          name
+          (lib.concatStringsSep "," (members name group))
+        ]
+      ) all.groups
+    );
+  empty = {
+    users = { };
+    groups = { };
+  };
   resources = pkgs.linkFarm "system-resources" [
     {
       name = "sw";
       path = sw;
     }
     {
-      name = "manifest.json";
-      path = resourcesManifest;
+      name = "accounts";
+      path = pkgs.writeText "system-accounts" (render {
+        inherit users groups;
+      });
     }
   ];
-  reconcileAccounts = import ./reconcile-accounts.nix { inherit pkgs; };
 in
 assert check (
   lib.intersectLists (lib.attrNames users) (lib.attrNames baseline.users) == [ ]
@@ -56,15 +103,16 @@ assert check (
 assert check (
   lib.intersectLists (lib.attrNames groups) (lib.attrNames baseline.groups) == [ ]
 ) "built-in groups belong to the container backend" true;
-assert builtins.seq (schema.accounts {
-  users = baseline.users // users;
-  groups = baseline.groups // groups;
-}) true;
+assert builtins.seq (schema.accounts (withBaseline {
+  inherit users groups;
+})) true;
 {
   inherit
     users
     groups
     resources
-    reconcileAccounts
     ;
+  # Boot ensures these before any generation applies.
+  baselineAccounts = pkgs.writeText "baseline-accounts" (render empty);
+  reconcileAccounts = import ./reconcile-accounts.nix { inherit pkgs supervisionPackages; };
 }
