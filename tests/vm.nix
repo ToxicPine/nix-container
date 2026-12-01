@@ -41,6 +41,10 @@ let
             components.home-manager.__input.users.carol.__init = {
               uid = 1002;
             };
+            components.local.groups.shared.__init = {
+              gid = 1100;
+              members = [ "user" ];
+            };
             components.local.services.nested.__init.services.worker = {
               process.argv = [
                 "${runtimePkgs.coreutils}/bin/sleep"
@@ -178,6 +182,8 @@ pkgs.testers.runNixOSTest {
         sh(r"sed -i '/# services.metrics.process.argv = /,+2 s/# //' /opt/app/nix/system.nix")
         sh(r"sed -i '/services.metrics.process.argv = /i\    services.metrics.s6.restartOnChange = true;' "
            "/opt/app/nix/system.nix")
+        sh(r"sed -i '/services.metrics.process.argv = /i\    groups.shared = { gid = 1100; "
+           r'members = [ "user" ]; };' + "' /opt/app/nix/system.nix")
         sh(r"sed -i '/services.metrics.process.argv = /i\    services.nested.services.worker = { "
            r'process.argv = [ "${runtimePkgs.coreutils}/bin/sleep" "infinity" ]; '
            r's6.execution.user = "carol"; };' + "' /opt/app/nix/system.nix")
@@ -188,9 +194,18 @@ pkgs.testers.runNixOSTest {
         assert sh(f"stat -c %u /proc/{worker_pid}").strip() == "1002"
         wait_for_port(9100)
         assert sh("id -u carol").strip() == "1002"
+        assert "shared" in sh("id -nG user").split()
         sh("grep -q 'persistent edit' /home/carol/.nixcfg/home.nix")
         assert "apply-carol" in services()
         sh("test -f /home/carol/.local/state/nix/profiles/home-manager/activate")
+
+    with subtest("refreshing an unchanged configuration changes nothing"):
+        def state():
+            return (sh("cd /data/etc && sha256sum passwd group shadow gshadow subuid subgid"),
+                    service_pid("tree-user"), service_pid("nested.worker"))
+        before = state()
+        sh("refresh-system")
+        assert state() == before
 
     with subtest("a user adds a package and a service"):
         machine.succeed("podman cp ${./vm/home-extras.nix} sys:/home/user/.nixcfg/extras.nix")
