@@ -113,6 +113,7 @@ in
     "lib"
     "infuse"
     "callComponent"
+    "supervisionPackages"
     "components"
     "image"
   ];

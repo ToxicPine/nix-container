@@ -11,8 +11,9 @@ let
   infuse = (import ./vendor/infuse.nix { inherit lib; }).v1.infuse;
   scope = final: {
     inherit lib infuse;
+    supervisionPackages = final.pkgs.callPackages "${final.sources.nix-supervise}/pkgs" { };
     callComponent = lib.callPackageWith {
-      inherit (final) pkgs sources;
+      inherit (final) pkgs sources supervisionPackages;
       inherit lib;
       userRuntimeRoot = "/run/nix-supervise/users";
     };
@@ -59,6 +60,6 @@ let
 in
 assert composed.valid;
 import ./finalize.nix {
-  inherit (composed) pkgs sources;
+  inherit (composed) pkgs sources supervisionPackages;
   inherit composed;
 }

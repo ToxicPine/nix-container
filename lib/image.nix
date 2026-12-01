@@ -2,7 +2,6 @@
   localOverlayStore ? null,
   pkgs,
   factorySystem,
-  sources,
 }:
 
 let
@@ -10,7 +9,6 @@ let
   overlay = import ./packages/overlay.nix { inherit pkgs; };
   imagePkgs = pkgs.extend overlay;
   inherit (pkgs) lib;
-  nixSupervisionPackages = pkgs.callPackages "${sources.nix-supervise}/pkgs" { };
   imageConfig = factorySystem.image;
   # Image files can refer to a file within a store object; layer dependencies
   # must carry the entire object, not just that file.
@@ -100,7 +98,8 @@ let
   };
 
   supervision = import ./packages/supervision {
-    inherit nixSupervisionPackages pkgs;
+    inherit pkgs;
+    inherit (factorySystem) supervisionPackages;
   };
 
   shadowMaintHooks = imagePkgs.callPackage ./packages/shadow-maint-hooks { };

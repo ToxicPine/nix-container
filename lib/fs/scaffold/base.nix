@@ -1,13 +1,12 @@
 # The default component supplies the Nix daemon. Site overlays can override it.
-{ pkgs, sources, ... }:
+{ pkgs, supervisionPackages, ... }:
 let
-  nixSupervisePackages = pkgs.callPackages "${sources.nix-supervise}/pkgs" { };
   nixDaemon = pkgs.writeShellApplication {
     name = "system-image-nix-daemon";
     runtimeInputs = [
       pkgs.execline
       pkgs.nix
-      nixSupervisePackages.s6
+      supervisionPackages.s6
     ];
     text = builtins.readFile ./scripts/nix-daemon.sh;
   };

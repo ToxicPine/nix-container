@@ -3,6 +3,7 @@
 {
   pkgs,
   sources,
+  supervisionPackages,
   composed,
 }:
 let
@@ -85,7 +86,6 @@ let
       '.systemResources = $resources | .services |= with_entries(.value.execution = $accounts[0][.key])' \
       ${cfg.serviceBundle}/manifest.json > "$out/manifest.json"
   '';
-  supervisionPackages = pkgs.callPackages "${sources.nix-supervise}/pkgs" { };
   apply = pkgs.writeShellApplication {
     name = "system-image-apply";
     runtimeInputs = [
@@ -118,6 +118,7 @@ assert builtins.seq accounts true;
     pkgs
     sources
     components
+    supervisionPackages
     generation
     resources
     packages
